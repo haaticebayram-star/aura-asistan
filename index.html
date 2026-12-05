@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AURA</title>
+  <style>
+    body {
+      background-color: black;
+      color: beige;
+      margin: 0%;
+    }
+
+    .mesaj {
+      padding: 12px;
+      border-radius: 16px;
+      max-width: 60%;
+      width: fit-content;
+      margin: 12px;
+    }
+
+    .aura {
+      background-color: #2c2c2a;
+    }
+
+    .ben {
+      background-color: #3a3a37;
+      margin-left: auto;
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    input {
+      flex: 1;
+    }
+
+    input,
+    button {
+      padding: 12px;
+      border-radius: 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>AURA</h1>
+  </header>
+  <main id="sohbet">
+    <div class="mesaj aura">Merhaba. Bana soru sor</div>
+  </main>
+  <form id="form">
+    <input type="text" placeholder="Bir şey sor..." id="soru">
+    <button type="button" id="mikrofon">Konuş</button>
+    <button type="submit">Gönder</button>
+  </form>
+  <script>
+    const form = document.querySelector("#form");
+    const soru = document.querySelector("#soru");
+    const sohbet = document.querySelector("#sohbet");
+     const eski =localStorage.getItem ("gecmis") ;
+     if (eski) {
+         sohbet.innerHTML = eski ;
+     }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const balon = document.createElement("div");
+      balon.className = "mesaj ben";
+      balon.textContent = soru.value;
+      sohbet.appendChild(balon);
+      const cevap = document.createElement("div");
+      cevap.className = "mesaj aura";
+      const metin = soru.value.toLocaleLowerCase("tr");
+      if (metin.includes("merhaba")) {
+        cevap.textContent = "Merhaba nasılsın?";
+      } else if (metin.includes("adın")) {
+        cevap.textContent = "Benim adım AURA.";
+      } else if (metin.includes("nasılsın")) {
+        cevap.textContent = "iyiyim sen nasılsın?" ;
+      } else {
+        cevap.textContent = "Bunu henüz bilmiyorum.";
+      }
+      sohbet.appendChild(cevap);
+      localStorage.setItem ("gecmis", sohbet.innerHTML)
+      soru.value = "";
+    });
+  </script>
+</body>
+</html>

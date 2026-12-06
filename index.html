@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AURA</title>
+  <style>
+    body {
+      background-color: black;
+      color: beige;
+      margin: 0%;
+      height: 100svh;
+      display: flex; flex-direction: column;
+    }
+
+    main{
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .mesaj {
+      padding: 12px;
+      border-radius: 16px;
+      max-width: 60%;
+      width: fit-content;
+      margin: 12px;
+    }
+
+    .aura {
+      background-color: #2c2c2a;
+    }
+
+    .ben {
+      background-color: #3a3a37;
+      margin-left: auto;
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    input {
+      flex: 1;
+    }
+
+    input,
+    button {
+      padding: 12px;
+      border-radius: 24px;
+    }
+    header{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AURA</h1>
+     <button type="button" id="temizle">Sohbeti temizle</button>
+  </header>
+  <main id="sohbet">
+    <div class="mesaj aura">Merhaba. Bana soru sor</div>
+  </main>
+  <form id="form">
+    <input type="text" placeholder="Bir şey sor..." id="soru">
+    <button type="button" id="mikrofon">Konuş</button>
+    <button type="submit">Gönder</button>
+  </form>
+  <script>
+     const form = document.querySelector("#form");
+       const soru = document.querySelector("#soru");
+         const sohbet = document.querySelector("#sohbet");
+           const eski =localStorage.getItem("gecmis") ;
+              const temizle = document.querySelector("#temizle") ;
+                const mikrofon = document.querySelector("#mikrofon") ;
+                   const SesTanima = window.SpeechRecognition || window.webkitSpeechRecognition ;
+      if (eski) {
+        sohbet.innerHTML = eski ;
+        sohbet.scrollTop = sohbet.scrollHeight ;
+      }
+    form.addEventListener("submit", function (e) {
+         e.preventDefault(); 
+         if (soru.value.trim() === "") {
+        return ; 
+     }
+      const balon = document.createElement("div");
+      balon.className = "mesaj ben";
+      balon.textContent = soru.value.trim();
+      sohbet.appendChild(balon);
+      const cevap = document.createElement("div");
+      cevap.className = "mesaj aura";
+      const metin = soru.value.toLocaleLowerCase("tr");
+      if (metin.includes("merhaba")) {
+        cevap.textContent = "Merhaba nasılsın?";
+         } else if (metin.includes("sen nasılsın")) {
+        cevap.textContent = "İyiyim teşekkür ederim. Nasıl yardımcı olabilirim?" ;
+      } else if (metin.includes("adın")) {
+        cevap.textContent = "Benim adım AURA.";
+           } else if (metin.includes("sen nesin")) { 
+            cevap.textContent = "ben HTML, CSS ve JavaScript ir yazılmış bir sohbrt asistanıyıım." ;
+        } else if (metin.includes("saat kaç")) { 
+           cevap.textContent = new Date().toLocaleTimeString("tr-TR")  ;
+      } else {
+        cevap.textContent = "Bunu henüz bilmiyorum.";
+      }
+      sohbet.appendChild(cevap);
+      sohbet.scrollTop = sohbet.scrollHeight ;
+      localStorage.setItem("gecmis", sohbet.innerHTML) ;
+      soru.value = "";
+    });
+     temizle.addEventListener("click", function() {
+        localStorage.removeItem("gecmis") ;
+        sohbet.innerHTML = '<div class ="mesaj aura">Merhaba. Bana soru sor</div>' ;
+      });
+       if (SesTanima) {
+         const tanima = new SesTanima() ;
+          tanima.lang = "tr-TR" ; 
+            let dinliyor = false;
+               mikrofon.addEventListener("click", function () {
+                     if (dinliyor) {
+                        tanima.abort();
+                          } else {
+                             tanima.start();
+                               mikrofon.textContent = "Dinliyor..." ;
+                                  dinliyor = true ; 
+                              }
+                 });
+  tanima.onresult = function (e) {
+     soru.value = e.results[0][0].transcript ;
+       form.requestSubmit() ;
+           };
+              tanima.onerror = function (e) {
+                soru.placeholder ="Hata:"+ e.error;
+                   };
+                     tanima.onend = function () {
+                        mikrofon.textContent = "Konuş" ;
+                          dinliyor = false ;
+            }; 
+      }
+  </script>
+</body>
+</html>

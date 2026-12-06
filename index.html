@@ -103,16 +103,17 @@
       } else if (metin.includes("adın")) {
         cevap.textContent = "Benim adım AURA.";
            } else if (metin.includes("sen nesin")) { 
-            cevap.textContent = "ben HTML, CSS ve JavaScript ir yazılmış bir sohbrt asistanıyıım." ;
+            cevap.textContent = "ben HTML, CSS ve JavaScript temeli ile yazılmış bir sohbet asistanıyıım." ;
         } else if (metin.includes("saat kaç")) { 
            cevap.textContent = new Date().toLocaleTimeString("tr-TR")  ;
-      } else {
+       } else {
         cevap.textContent = "Bunu henüz bilmiyorum.";
       }
-      sohbet.appendChild(cevap);
-      sohbet.scrollTop = sohbet.scrollHeight ;
-      localStorage.setItem("gecmis", sohbet.innerHTML) ;
-      soru.value = "";
+      sesliOku(cevap.textContent) ; 
+        sohbet.appendChild(cevap);
+          sohbet.scrollTop = sohbet.scrollHeight ;
+             localStorage.setItem("gecmis", sohbet.innerHTML) ;
+                soru.value = "";
     });
      temizle.addEventListener("click", function() {
         localStorage.removeItem("gecmis") ;
@@ -120,28 +121,44 @@
       });
        if (SesTanima) {
          const tanima = new SesTanima() ;
+         function sesliOku(metin) {
+      window.speechSynthesis.cancel();
+      const mesaj = new SpeechSynthesisUtterance(metin);
+      mesaj.lang = "tr-TR";
+      const sesler = window.speechSynthesis.getVoices();
+      const turkceSes = sesler.find(s => s.lang.includes("tr"));
+      if (turkceSes) {
+        mesaj.voice = turkceSes;
+      }
+      window.speechSynthesis.speak(mesaj);
+    }
           tanima.lang = "tr-TR" ; 
             let dinliyor = false;
                mikrofon.addEventListener("click", function () {
                      if (dinliyor) {
                         tanima.abort();
+                        
                           } else {
                              tanima.start();
                                mikrofon.textContent = "Dinliyor..." ;
                                   dinliyor = true ; 
                               }
-                 });
+                        });
   tanima.onresult = function (e) {
      soru.value = e.results[0][0].transcript ;
-       form.requestSubmit() ;
-           };
+         form.requestSubmit() ;
+              };
               tanima.onerror = function (e) {
-                soru.placeholder ="Hata:"+ e.error;
-                   };
+                if (e.error === "aborted") {
+                   return ;
+                      }
+                    soru.placeholder = "Hata" + e.error ;
+                     };
                      tanima.onend = function () {
                         mikrofon.textContent = "Konuş" ;
                           dinliyor = false ;
             }; 
+            
       }
   </script>
 </body>
